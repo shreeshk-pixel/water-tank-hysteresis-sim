@@ -1,0 +1,11 @@
+{
+  "name": "water-tank-hysteresis-sim",
+  "version": "2.0.0",
+  "private": true,
+  "description": "3D water tank hysteresis digital twin with a LOGO!-style controller (static Three.js site)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}

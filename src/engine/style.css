@@ -1,0 +1,41 @@
+:root{--panel:rgba(18,20,24,.82);--line:rgba(255,255,255,.10);--text:#e8ecf1;--mute:#9aa5b1;--acc:#38d6f0;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--slate:#7c93b8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#15181c;color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+canvas.view{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.label3d{color:#f4f6f8;font-weight:700;font-size:15px;text-align:center;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);white-space:nowrap;letter-spacing:.02em}
+.label3d small{display:block;font-weight:600;font-size:12px;margin-top:2px}
+.label3d.sm{font-size:12px}
+.panel{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.panel .title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-weight:700;font-size:12px;letter-spacing:.06em}
+.panel .content{padding:8px 10px;overflow:auto}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:12.5px}
+.kv div:nth-child(odd){color:var(--mute)} .kv div:nth-child(even){text-align:right;font-family:var(--mono)}
+.sep{height:1px;background:var(--line);margin:7px 0}
+details{margin-top:6px} summary{cursor:pointer;color:var(--mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 0;user-select:none}
+.row{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}
+.row label{color:var(--mute);font-size:11.5px;min-width:58px}
+select,input[type=number],button{font:inherit;font-size:12px;color:var(--text);background:#22262c;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=number]{width:70px} input[type=range]{flex:1;accent-color:var(--acc)}
+button{cursor:pointer} button:hover{background:#2d333b} button.on{background:var(--acc);color:#061317;border-color:var(--acc)}
+button.danger{background:#7f1d1d;border-color:#b91c1c} button.danger.on{background:#ef4444;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;padding:5px 9px}
+table{width:100%;border-collapse:collapse;font-size:12px} th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right} th:first-child,td:first-child{text-align:left} th{color:var(--mute);font-weight:600}
+.chart{width:100%;height:110px;display:block;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:6px}
+.toolbar{position:fixed;left:10px;top:10px;z-index:7;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.toolbar .brand{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-weight:700;font-size:12px;backdrop-filter:blur(8px)}
+.toolbar .brand b{color:var(--acc)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal .card{background:#15191e;border:1px solid var(--line);border-radius:12px;max-width:780px;width:100%;max-height:90vh;overflow:auto;padding:16px 18px}
+.modal h2{margin:0 0 6px;font-size:17px} .modal h3{font-size:12px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin:16px 0 6px}
+.modal p,.modal li{color:#c3ccd6;font-size:13px} .modal code{font-family:var(--mono);color:#9be7f5}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);z-index:40;background:#15181c;transition:opacity .5s}
+.loading.done{opacity:0;pointer-events:none}
+.mono{font-family:var(--mono)}
+@media (max-width:760px){
+  .label3d{font-size:11px}.label3d small{font-size:10px}
+  .toolbar{top:auto;bottom:62px;left:8px;right:8px}
+  .hide-phone{display:none!important}
+}

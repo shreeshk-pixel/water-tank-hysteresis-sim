@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vercel/
+decision.md
+decisions.md
+flow.md
+*.log

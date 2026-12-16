@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Water Tank Hysteresis — 3D Digital Twin (LOGO! controller)</title>
+<meta name="description" content="Interactive 3D water-tank rig: pump, acrylic tank, low/high level sensors and a Siemens LOGO!-style hysteresis latch.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/engine/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/examples/jsm/":"./lib/three/addons/"}}</script>
+<style>
+#hud{left:10px;top:10px;width:330px;max-height:calc(100vh - 20px);display:flex;flex-direction:column}
+#hud .title{justify-content:flex-start}
+#hud .lines div{margin:3px 0;font-size:13px}
+#hud .lines b{font-weight:600}
+.toolbar{left:auto;right:10px}
+#ladder{height:118px}
+@media (max-width:760px){
+  #hud{width:auto;right:6px;left:6px;top:6px;max-height:58vh}
+  #hud .lines div{font-size:12px;margin:2px 0}
+  .toolbar{right:8px;left:8px;bottom:8px}
+  #trend{height:80px}
+}
+</style>
+</head><body>
+<div class="loading" id="loading">Loading lab…</div>
+<div class="toolbar">
+  <span class="brand hide-phone"><b>Water Tank</b> Hysteresis Twin</span>
+  <span class="seg" id="presets"></span>
+  <button id="aboutBtn">About</button>
+</div>
+<aside class="panel" id="hud">
+  <div class="title"><button id="collapse" style="padding:0 6px;border:0;background:none">▼</button><span>Tank Controller (Hysteresis)</span></div>
+  <div class="content" id="hudBody">
+    <div class="lines">
+      <div>Level: <b class="mono" id="vLevel">0.000 m</b></div>
+      <div>Low sensor: <b id="vLow">wet</b> <span style="color:var(--mute)">(LOW_SENSOR_H = 0.25m)</span></div>
+      <div>High sensor: <b id="vHigh">dry</b> <span style="color:var(--mute)">(HIGH_SENSOR_H = 0.95m)</span></div>
+      <div>Pump: <b id="vPump">ON</b> <span style="color:var(--mute)" id="vPumpWhy">(Hysteresis State)</span></div>
+      <div>Inflow: <b class="mono" id="vQin">0.006</b> m³/s | Outflow: <b class="mono" id="vQout">0.0035</b> m³/s</div>
+      <div style="color:var(--mute);font-size:11.5px">t = <span class="mono" id="simT">0</span> s · volume <span class="mono" id="vVol">0</span> L · tap <span class="mono" id="vTap">100</span>%</div>
+    </div>
+    <canvas class="chart" id="trend"></canvas>
+    <details id="dCtl" open><summary>Controls</summary>
+      <div class="row"><label>Tap</label><input type="range" id="tap" min="0" max="100" step="1" value="100"><span class="mono" id="tapV" style="width:40px;text-align:right">100%</span></div>
+      <div class="row"><button id="stop" class="danger">■ STOP (I3)</button><button id="play">❚❚ Pause</button>
+        <div class="seg" id="tsSeg"><button data-v="1">1x</button><button data-v="5">5x</button><button data-v="20">20x</button><button data-v="60">60x</button></div></div>
+      <div class="row"><label>Start level</label><input type="range" id="startLevel" min="0" max="1.1" step="0.01" value="0.70"><span class="mono" id="startLevelV" style="width:46px;text-align:right">0.70 m</span></div>
+      <div class="row"><label>Start pump</label><select id="startPump"><option value="1">ON</option><option value="0">OFF</option></select><button id="reset">Reset</button></div>
+      <div class="row"><label>Sensor fault</label><select id="fault"><option value="none">None</option><option value="highStuckDry">High sensor stuck dry</option><option value="lowStuckWet">Low sensor stuck wet</option><option value="lowStuckDry">Low sensor stuck dry</option></select></div>
+      <div class="row"><label>Quality</label><div class="seg" id="qSeg"></div></div>
+      <div class="row"><button id="tests" style="width:100%">Run acceptance tests (T1–T6)</button></div>
+    </details>
+    <details id="dLad"><summary>LOGO! program (live ladder)</summary>
+      <canvas class="chart" id="ladder"></canvas>
+      <div class="mono" style="font-size:11px;color:var(--mute);margin-top:4px">Q1 = (/I1 + Q1) · /I2 · I3 &nbsp;·&nbsp; I1 low, I2 high, I3 NC stop</div>
+    </details>
+  </div>
+</aside>
+<div class="modal" id="tModal"><div class="card">
+  <h2>Acceptance tests</h2>
+  <p>These run headlessly in your browser on the same simulation model the 3D twin uses (DT = 0.05 s, tank 1.20 × 0.60 m, outlet Ø45 mm, Cd 0.6, pump 0.006 m³/s).</p>
+  <table><thead><tr><th>Test</th><th>Result</th><th style="text-align:left">Key numbers</th></tr></thead><tbody id="tRows"></tbody></table>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-close>Close</button></div>
+</div></div>
+<div class="modal" id="aboutModal"><div class="card">
+  <h2>How this digital twin works</h2>
+  <p>A red centrifugal pump fills an open acrylic tank through an overhead stainless pipe. The tap on the outlet drains to a floor drain. Two level sensors on a vertical rod feed a hysteresis controller (Siemens LOGO! style) that switches the pump so the level stays between 0.25 m and 0.95 m.</p>
+  <h3>Physics</h3>
+  <ul>
+    <li>Mass balance: <code>dh/dt = (Q_in − Q_out) / A</code>, with A = 1.20 m × 0.60 m = 0.72 m² (tank 1.10 m tall).</li>
+    <li>Torricelli outflow: <code>Q_out = Cd · A_outlet · √(2 g h) · tap</code>, Cd = 0.6, outlet Ø45 mm (≈ 0.0035 m³/s at 0.702 m with the tap fully open).</li>
+    <li>Pump: constant 0.006 m³/s when ON. The level is limited to the range 0 to tank height.</li>
+  </ul>
+  <h3>Control (LOGO! program)</h3>
+  <ul>
+    <li>I1 = low sensor (wet = 1), I2 = high sensor, I3 = NC stop button (1 = normal), Q1 = pump contactor.</li>
+    <li>Ladder rung: <code>Q1 = (/I1 + Q1) · /I2 · I3</code>. The pump starts when the low sensor goes dry, stops when the high sensor gets wet, and holds its state in between, so it never chatters. Stop forces it OFF.</li>
+  </ul>
+  <h3>Using it</h3>
+  <ul>
+    <li>Click the <b>orange valve handle</b> to step the tap (0, 25, 50, 75 or 100 %), or use the slider. Click the <b>red mushroom button</b> on the PUMP STATUS box to latch STOP.</li>
+    <li>Time scale goes up to 60×. A full cycle takes about 351 s of simulated time with the tap fully open.</li>
+    <li><b>Run acceptance tests</b> runs T1–T6 from the project requirements and reports pass or fail with cycle times.</li>
+    <li><b>Quality</b>: High adds ambient occlusion, bloom, SMAA and contact shadows, Medium uses bloom and FXAA, and Low turns post-processing off. Phones start on Low.</li>
+  </ul>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-close>Close</button></div>
+</div></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
