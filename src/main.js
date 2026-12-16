@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { createStage, setDefaultParent, presetButtons, qualityButtons, isPhone } from "./engine/stage.js";
+import { createStage, setDefaultParent, presetButtons, qualityButtons, photoButton, isPhone } from "./engine/stage.js";
+import { CanvasRecorder } from "./recorder.js";
 import { drawChart } from "./engine/chart.js";
 import { TankSim, TANK, runAcceptanceTests } from "./sim.js";
 import { buildScene } from "./scene.js";
@@ -189,6 +190,7 @@ function frame() {
     mc.drawImage($("trend"), 6, 34, 500, 260); mc.fillStyle = "#7de3f4"; mc.font = "bold 20px system-ui"; mc.fillText("TANK LEVEL " + h.toFixed(3) + " m   PUMP " + (sim.Q1 ? "ON" : "OFF"), 12, 24);
     H.monTex.needsUpdate = true;
   }
+  recordFrame();
   stage.render(dt);
   requestAnimationFrame(frame);
 }
@@ -196,3 +198,24 @@ reset();
 stage.ready.then(() => $("loading").classList.add("done"));
 requestAnimationFrame(frame);
 window.__tank = () => sim; window.__stage = stage;
+
+// ---------- photo mode + video recorder ----------
+photoButton(stage, document.getElementById("photoBtn"), document.getElementById("photoBadge"));
+stage.onPhoto.push((on) => { if (on && st.playing) document.getElementById("play").click(); });
+const recorder = new CanvasRecorder();
+const recBtn = document.getElementById("rec");
+recBtn.onclick = () => {
+  if (recorder.recording) { recorder.stop(); recBtn.textContent = "● Rec"; recBtn.style.color = ""; return; }
+  if (recorder.start("water-tank-hysteresis-sim.webm")) { recBtn.textContent = "■ Stop rec"; recBtn.style.color = "#f87171"; }
+};
+function recordFrame() {
+  if (!recorder.recording) return;
+  const rows = [];
+  try {
+    document.querySelectorAll("#hud .kv").forEach((kv) => { const c = kv.children; for (let i = 0; i + 1 < c.length; i += 2) rows.push({ label: c[i].textContent.replace(/:$/, ""), value: c[i + 1].textContent }); });
+  } catch (e) { /* overlay is optional */ }
+  recorder.captureFrame(stage.renderer.domElement, rows.slice(0, 14));
+}
+
+// Photo mode (path tracer) is experimental: shown only with ?photo in the URL
+if (!new URLSearchParams(location.search).has("photo")) document.getElementById("photoBtn").style.display = "none";

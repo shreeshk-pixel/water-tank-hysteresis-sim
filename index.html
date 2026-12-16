@@ -25,8 +25,10 @@
 <div class="toolbar">
   <span class="brand hide-phone"><b>Water Tank</b> Hysteresis Twin</span>
   <span class="seg" id="presets"></span>
+  <button id="photoBtn" title="Path-traced photo mode (pauses the simulation)">📷 Photo</button>
   <button id="aboutBtn">About</button>
 </div>
+<div class="badge" id="photoBadge"></div>
 <aside class="panel" id="hud">
   <div class="title"><button id="collapse" style="padding:0 6px;border:0;background:none">▼</button><span>Tank Controller (Hysteresis)</span></div>
   <div class="content" id="hudBody">
@@ -41,7 +43,7 @@
     <canvas class="chart" id="trend"></canvas>
     <details id="dCtl" open><summary>Controls</summary>
       <div class="row"><label>Tap</label><input type="range" id="tap" min="0" max="100" step="1" value="100"><span class="mono" id="tapV" style="width:40px;text-align:right">100%</span></div>
-      <div class="row"><button id="stop" class="danger">■ STOP (I3)</button><button id="play">❚❚ Pause</button>
+      <div class="row"><button id="stop" class="danger">■ STOP (I3)</button><button id="play">❚❚ Pause</button><button id="rec" title="Record video (.webm)">● Rec</button>
         <div class="seg" id="tsSeg"><button data-v="1">1x</button><button data-v="5">5x</button><button data-v="20">20x</button><button data-v="60">60x</button></div></div>
       <div class="row"><label>Start level</label><input type="range" id="startLevel" min="0" max="1.1" step="0.01" value="0.70"><span class="mono" id="startLevelV" style="width:46px;text-align:right">0.70 m</span></div>
       <div class="row"><label>Start pump</label><select id="startPump"><option value="1">ON</option><option value="0">OFF</option></select><button id="reset">Reset</button></div>

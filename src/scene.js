@@ -1,7 +1,7 @@
 // 3D lab scene for the water tank rig. Returns handles used by main.js.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mesh, label, addContactShadows } from "./engine/stage.js";
+import { mesh, label, addContactShadows, enhance } from "./engine/stage.js";
 import { pbr, canvasTex, radialGlow } from "./engine/pbr.js";
 import { TANK } from "./sim.js";
 
@@ -37,7 +37,9 @@ export function buildScene(stage) {
 
   // ---------- room ----------
   const RW = 12, RD = 9, RH = 3.8, backZ = -3.6;
-  mesh(new THREE.PlaneGeometry(RW, RD), M.floor, { pos: [0, 0, backZ + RD / 2], rot: [-Math.PI / 2, 0, 0], cast: false });
+  const floorMesh = mesh(new THREE.PlaneGeometry(RW, RD), M.floor, { pos: [0, 0, backZ + RD / 2], rot: [-Math.PI / 2, 0, 0], cast: false });
+  enhance(M.floor, stage, { refl: 0.45, grime: 0.3, grimeScale: 0.5, reflMesh: floorMesh });
+  enhance(M.wall, stage, { grime: 0.28, grimeScale: 0.6 });
   mesh(new THREE.PlaneGeometry(RW, RH), M.wall, { pos: [0, RH / 2, backZ], cast: false, recv: true });
   mesh(new THREE.PlaneGeometry(RD, RH), M.wall, { pos: [-RW / 2, RH / 2, backZ + RD / 2], rot: [0, Math.PI / 2, 0], cast: false });
   mesh(new THREE.PlaneGeometry(RD, RH), M.wall, { pos: [RW / 2, RH / 2, backZ + RD / 2], rot: [0, -Math.PI / 2, 0], cast: false });
